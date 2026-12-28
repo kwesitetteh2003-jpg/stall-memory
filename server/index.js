@@ -22,6 +22,17 @@ import { detectReasoner } from "./llm.js";
 const app = express();
 app.use(express.json({ limit: "1mb" }));
 
+let booted = null;
+app.use(async (_req, _res, next) => {
+  try {
+    if (!booted) booted = bootContext();
+    await booted;
+    next();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get("/api/health", async (_req, res) => {
   const reasoner = await detectReasoner();
   res.json({
@@ -123,10 +134,13 @@ if (fs.existsSync(dist)) {
   });
 }
 
-await bootContext();
+if (!process.env.VERCEL) {
+  await bootContext();
+  app.listen(config.port, "127.0.0.1", () => {
+    const mode = getContextMode();
+    console.log(`Stall Memory listening on http://127.0.0.1:${config.port}`);
+    console.log(`Context: ${mode.memoryLabel}`);
+  });
+}
 
-app.listen(config.port, "127.0.0.1", () => {
-  const mode = getContextMode();
-  console.log(`Stall Memory listening on http://127.0.0.1:${config.port}`);
-  console.log(`Context: ${mode.memoryLabel}`);
-});
+export default app;

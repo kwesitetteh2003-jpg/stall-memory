@@ -3,7 +3,7 @@ import path from "node:path";
 import { config } from "./config.js";
 
 const scope = (config.datapackName || "stall-memory").replace(/[^a-zA-Z0-9_-]/g, "");
-const file = path.join(config.root, "data/runtime", `${scope}-fallback-memory.json`);
+const file = path.join(config.runtimeDir, `${scope}-fallback-memory.json`);
 
 function empty() {
   return { memories: [], conversations: [], knowledge: [] };
