@@ -54,13 +54,13 @@ async function api(path, options) {
 }
 
 function StatusPills({ context, reasoner }) {
+  const isMeko = context?.memory === "meko";
+  const detail = [context?.memoryLabel, reasoner?.label].filter(Boolean).join(" · ");
   return (
     <div className="pills">
-      <span className={`pill ${context?.memory === "meko" ? "good" : "warn"}`} title={context?.memoryLabel || "Checking memory"}>
-        {context?.memory === "meko" ? "Meko connected" : context?.memoryLabel || "Checking memory"}
-      </span>
-      <span className={`pill ${reasoner?.real ? "good" : "warn"}`} title={reasoner?.label || "Checking reply writer"}>
-        {reasoner?.label || "Checking reply writer"}
+      <span className={`pill ${isMeko ? "good" : "mode"}`} title={detail || "Checking context"}>
+        <span className="dot" aria-hidden="true" />
+        {isMeko ? "Meko live" : "Demo preview"}
       </span>
       <span className="pill sample">Sample data</span>
     </div>
@@ -358,6 +358,7 @@ export default function App() {
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
+  const [hideDemoNote, setHideDemoNote] = useState(false);
   const [filter, setFilter] = useState("all");
   const [form, setForm] = useState(EMPTY_FORM);
   const [compact, setCompact] = useState(() => window.matchMedia("(max-width: 860px)").matches);
@@ -555,14 +556,17 @@ export default function App() {
       </header>
 
       <div className={`stage ${view === "desk" ? "desk-stage" : ""}`} ref={stageRef}>
-        {boot.context.memory !== "meko" && (
-          <div className="banner warn">
-            Demo memory is on. Meko is not connected, so saved fixes stay in a local fallback store. This is not Meko.
-          </div>
-        )}
-        {!boot.reasoner.real && (
-          <div className="banner warn">
-            Demo reasoning is on. No local or hosted model answered, so replies are written by the labeled fallback path.
+        {!hideDemoNote && (boot.context.memory !== "meko" || !boot.reasoner.real) && (
+          <div className="demo-strip" role="status">
+            <span>
+              <strong>Preview mode:</strong>{" "}
+              {boot.context.memory !== "meko"
+                ? "Using local fallback memory & replies (not live Meko). Run locally with Meko for live shared context."
+                : "Meko is connected; replies use the labeled fallback writer."}
+            </span>
+            <button type="button" className="demo-close" onClick={() => setHideDemoNote(true)} aria-label="Dismiss preview notice">
+              ×
+            </button>
           </div>
         )}
         {boot.reasoner.mode === "local-transformers" && (
@@ -584,19 +588,38 @@ export default function App() {
                   The desk searches Meko before it answers, saves only an approved fix, and lets the next agent reuse it.
                 </p>
                 <div className="hero-actions">
-                  <button className="primary" onClick={() => setView("new")}>
-                    Enter a dispute
+                  <button className="primary" onClick={() => openTicket("SM-001", "kwame-desk")}>
+                    Try Ama’s sample ticket
                   </button>
-                  <button className="ghost" onClick={() => openTicket("SM-001", "kwame-desk")}>
-                    Open Ama’s sample ticket
+                  <button className="ghost" onClick={() => setView("new")}>
+                    Enter a new dispute
                   </button>
-                  <button className="ghost" onClick={resetDemo} disabled={Boolean(busy)}>
-                    {busy === "reset" ? "Clearing memory…" : "Start from an empty memory"}
+                </div>
+                <div className="hero-stats" aria-label="Desk snapshot">
+                  <div>
+                    <strong>{tickets.length || 30}</strong>
+                    <span>Sample tickets</span>
+                  </div>
+                  <div>
+                    <strong>{memories.length}</strong>
+                    <span>Saved fixes</span>
+                  </div>
+                  <div>
+                    <strong>2 desks</strong>
+                    <span>Day &amp; Night handoff</span>
+                  </div>
+                </div>
+                <div className="hero-reset">
+                  <button type="button" className="text-link" onClick={resetDemo} disabled={Boolean(busy)}>
+                    {busy === "reset" ? "Clearing memory…" : "Reset to empty memory"}
                   </button>
                 </div>
               </div>
               <aside className="lane-card" aria-label="Dispute types on this desk">
-                <p className="sample-tag">On the desk today</p>
+                <div className="lane-head">
+                  <p className="sample-tag">Quick-start dispute</p>
+                  <span className="lane-sub">Pick a type to log</span>
+                </div>
                 {(boot.disputeTypes || []).map((type) => (
                   <button
                     key={type.id}
@@ -606,8 +629,11 @@ export default function App() {
                       setView("new");
                     }}
                   >
-                    <strong>{type.label}</strong>
-                    <span>{type.hint}</span>
+                    <div className="lane-copy">
+                      <strong>{type.label}</strong>
+                      <span>{type.hint}</span>
+                    </div>
+                    <span className="lane-arrow" aria-hidden="true">→</span>
                   </button>
                 ))}
               </aside>

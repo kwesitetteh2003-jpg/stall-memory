@@ -1,5 +1,12 @@
 # Stall Memory
 
+**Live Demo (Preview Mode):** https://stall-memory-pastorrufus5858-5739s-projects.vercel.app/  
+**Demo Video:** _[YouTube link — to be added before HackerEarth submission]_  
+**Hackathon:** [ContextCon: Remember Everything](https://www.hackerearth.com/community/challenges/hackathon/contextcon-remember-everything/) (Meko / YugabyteDB)
+
+> **Online Preview vs. Local Meko:** The hosted Vercel preview runs in clearly labeled demo-memory mode so judges can click through the full dispute → human approval → cross-desk reuse → Proof loop with zero setup. Run locally with Meko (3 commands below) to test against a live Meko datapack.
+
+
 Stall Memory is a support desk for Ghanaian market sellers. One desk settles a customer dispute and saves the approved fix in Meko. The next desk searches that memory before solving a matching ticket again.
 
 The sample queue covers price fights, short weight, spoilage, MoMo mismatches, and late delivery. A seller can also enter a new dispute on the desk. Every sample seller, stall, ticket, and policy note is **sample data**.
