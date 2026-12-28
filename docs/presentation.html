@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Stall Memory — presentation draft</title>
+    <style>
+      :root { --ink:#1c1915; --green:#1c3a2e; --clay:#c45c26; --paper:#f4efe6; }
+      body { margin:0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); }
+      section { min-height: 100vh; padding: 8vh 8vw; box-sizing: border-box; border-bottom: 1px solid #e2d6c4; }
+      h1, h2 { color: var(--green); }
+      p, li { font-size: 1.25rem; line-height: 1.45; max-width: 42rem; }
+      .tag { letter-spacing: .12em; text-transform: uppercase; color: var(--clay); font-family: sans-serif; font-size: .8rem; }
+    </style>
+  </head>
+  <body>
+    <section>
+      <p class="tag">ContextCon · Agentic support · presentation draft</p>
+      <h1>Stall Memory</h1>
+      <p>If one desk fixed it yesterday, every desk knows it today.</p>
+      <p>A support app for Accra market sellers. Sample data only.</p>
+    </section>
+    <section>
+      <p class="tag">The problem</p>
+      <h2>The same market fights come back every day.</h2>
+      <p>A buyer disputes a posted price after delivery. Onion bags arrive short of the scale slip. A MoMo payment does not match. A rider is late.</p>
+      <p>A desk can settle one ticket. The next desk should not start from zero. Sample data only.</p>
+    </section>
+    <section>
+      <p class="tag">The product</p>
+      <h2>Two desks, one memory.</h2>
+      <ul>
+        <li>A seller can open a sample ticket or enter a new dispute.</li>
+        <li>Kwame’s Desk searches Stall Memory before solving.</li>
+        <li>The desk shows the answer with and without saved memory.</li>
+        <li>A person approves the fix. Meko stores it for every later desk.</li>
+        <li>Abena’s Night Desk reuses that fix on the next matching ticket.</li>
+      </ul>
+    </section>
+    <section>
+      <p class="tag">Meko</p>
+      <h2>The context layer</h2>
+      <ul>
+        <li><code>context_search</code> before every ticket.</li>
+        <li>Policy notes in the knowledge base.</li>
+        <li>Ticket conversations saved and searchable.</li>
+        <li><code>memory_add</code> and <code>memory_promote</code> after approval.</li>
+        <li>Datapack metrics for context size and search savings.</li>
+      </ul>
+    </section>
+    <section>
+      <p class="tag">Proof</p>
+      <h2>36 sample tickets, with repeats.</h2>
+      <p>The Proof page runs five first-time tickets on the day desk, saves each approved fix, then runs five matching tickets on the night desk.</p>
+      <p>The comparison reports steps, time, and tokens. Repeat tickets should reuse a saved fix and take fewer steps.</p>
+    </section>
+    <section>
+      <p class="tag">Honest modes</p>
+      <h2>Fallbacks are labeled.</h2>
+      <p>If Meko is down, the header says demo memory. A free local model can draft the reply. If that draft changes the stall decision, the labeled fallback writes the seller reply and the unused draft stays visible. Neither fallback is shown as Meko or as a model.</p>
+    </section>
+    <section>
+      <p class="tag">What remains before submission</p>
+      <h2>The entrant still has to publish and submit.</h2>
+      <p>The repository is private until the entrant chooses to make it public. The hackathon asks for a public repository, a demo video URL, a presentation, and a live demo link. This draft does not register or submit the project.</p>
+    </section>
+  </body>
+</html>
