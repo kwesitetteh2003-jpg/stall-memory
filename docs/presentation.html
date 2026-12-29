@@ -3,66 +3,185 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Stall Memory — presentation draft</title>
+    <title>Stall Memory — ContextCon: Remember Everything</title>
     <style>
-      :root { --ink:#1c1915; --green:#1c3a2e; --clay:#c45c26; --paper:#f4efe6; }
-      body { margin:0; font-family: Georgia, serif; background: var(--paper); color: var(--ink); }
-      section { min-height: 100vh; padding: 8vh 8vw; box-sizing: border-box; border-bottom: 1px solid #e2d6c4; }
-      h1, h2 { color: var(--green); }
-      p, li { font-size: 1.25rem; line-height: 1.45; max-width: 42rem; }
-      .tag { letter-spacing: .12em; text-transform: uppercase; color: var(--clay); font-family: sans-serif; font-size: .8rem; }
+      :root {
+        --ink: #1c1915;
+        --muted: #5b5349;
+        --green: #123328;
+        --green-mid: #1c4536;
+        --clay: #c45020;
+        --gold: #d8a84e;
+        --paper: #f5efe4;
+        --card: #fcfaf5;
+        --border: #ddd2c0;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        background: var(--paper);
+        color: var(--ink);
+      }
+      section {
+        min-height: 100vh;
+        padding: 8vh 8vw;
+        border-bottom: 1px solid var(--border);
+        border-left: 10px solid var(--clay);
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      section.hero {
+        background: var(--green);
+        color: #fff;
+        border-bottom-color: var(--green-mid);
+      }
+      section.hero h1, section.hero h2 { color: #fff; }
+      section.hero p, section.hero li { color: #dfd6c5; }
+      section.hero .tag { color: var(--gold); }
+      section.hero a { color: var(--gold); }
+      h1, h2 {
+        font-family: Georgia, serif;
+        color: var(--green);
+        margin: 0.25rem 0 1rem;
+        line-height: 1.15;
+      }
+      h1 { font-size: clamp(2.4rem, 5vw, 4rem); }
+      h2 { font-size: clamp(1.7rem, 3vw, 2.5rem); }
+      p, li {
+        font-size: 1.15rem;
+        line-height: 1.5;
+        max-width: 48rem;
+        color: var(--muted);
+      }
+      strong { color: var(--ink); }
+      section.hero strong { color: #fff; }
+      .tag {
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--clay);
+        font-weight: 700;
+        font-size: 0.82rem;
+        margin: 0 0 0.5rem;
+      }
+      .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.25rem;
+        max-width: 64rem;
+        margin-top: 1.25rem;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        padding: 1.25rem 1.4rem;
+      }
+      section.hero .card {
+        background: var(--green-mid);
+        border-color: var(--gold);
+      }
+      code, pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+        font-size: 0.95rem;
+      }
+      pre {
+        background: #1c1915;
+        color: #f5efe4;
+        padding: 1rem 1.25rem;
+        border-radius: 10px;
+        overflow-x: auto;
+        max-width: 48rem;
+      }
     </style>
   </head>
   <body>
-    <section>
-      <p class="tag">ContextCon · Agentic support · presentation draft</p>
+    <section class="hero">
+      <p class="tag">ContextCon: Remember Everything · Agentic Support</p>
       <h1>Stall Memory</h1>
-      <p>If one desk fixed it yesterday, every desk knows it today.</p>
-      <p>A support app for Accra market sellers. Sample data only.</p>
+      <p style="font-size:1.5rem;color:#d8a84e;font-family:Georgia,serif;">One stall settles a dispute. Every later desk remembers.</p>
+      <p>An agentic support desk for Ghanaian market sellers powered by Meko shared memory datapacks. Human-approved dispute resolutions are promoted once and reused consistently across day and night shifts.</p>
+      <div class="grid">
+        <div class="card">
+          <p class="tag">Live Preview Demo</p>
+          <p><a href="https://stall-memory-pastorrufus5858-5739s-projects.vercel.app/">stall-memory-pastorrufus5858-5739s-projects.vercel.app</a></p>
+        </div>
+        <div class="card">
+          <p class="tag">Public GitHub Repository (MIT)</p>
+          <p><a href="https://github.com/kwesitetteh2003-jpg/stall-memory">github.com/kwesitetteh2003-jpg/stall-memory</a></p>
+        </div>
+      </div>
     </section>
+
     <section>
-      <p class="tag">The problem</p>
-      <h2>The same market fights come back every day.</h2>
-      <p>A buyer disputes a posted price after delivery. Onion bags arrive short of the scale slip. A MoMo payment does not match. A rider is late.</p>
-      <p>A desk can settle one ticket. The next desk should not start from zero. Sample data only.</p>
+      <p class="tag">01 · The Problem</p>
+      <h2>Market support repeats the same mistakes every shift.</h2>
+      <p>Across Makola, Agbogbloshie, Kaneshie, and Madina stalls, sellers bring the same operational disputes every day: buyers disputing posted crate prices after delivery, onion bags arriving short of the scale slip, produce spoiling in transit, Mobile Money mismatches, and late riders.</p>
+      <p>Without shared memory across shifts, fixes stay trapped in a single chat thread. The night desk starts from zero and risks giving sellers conflicting answers.</p>
     </section>
+
     <section>
-      <p class="tag">The product</p>
-      <h2>Two desks, one memory.</h2>
+      <p class="tag">02 · The Solution</p>
+      <h2>Two desks, one shared Meko memory.</h2>
       <ul>
-        <li>A seller can open a sample ticket or enter a new dispute.</li>
-        <li>Kwame’s Desk searches Stall Memory before solving.</li>
-        <li>The desk shows the answer with and without saved memory.</li>
-        <li>A person approves the fix. Meko stores it for every later desk.</li>
-        <li>Abena’s Night Desk reuses that fix on the next matching ticket.</li>
+        <li><strong>36 labeled sample tickets</strong> across 6 market dispute types plus live custom dispute entry.</li>
+        <li><strong>Kwame's Desk (Day)</strong> searches Meko before resolving and shows the answer without memory beside the answer with saved memory.</li>
+        <li><strong>Human approval gate:</strong> Only after a person approves a resolution does Stall Memory save and promote it to collective memory.</li>
+        <li><strong>Abena's Night Desk</strong> handles matching repeat disputes (for example <code>SM-002</code> reusing <code>SM-001</code>) in 3 steps instead of 4.</li>
       </ul>
     </section>
+
     <section>
-      <p class="tag">Meko</p>
-      <h2>The context layer</h2>
+      <p class="tag">03 · Approach &amp; Meko Context Layer</p>
+      <h2>Every ticket runs through one shared Meko datapack.</h2>
       <ul>
-        <li><code>context_search</code> before every ticket.</li>
-        <li>Policy notes in the knowledge base.</li>
-        <li>Ticket conversations saved and searchable.</li>
-        <li><code>memory_add</code> and <code>memory_promote</code> after approval.</li>
-        <li>Datapack metrics for context size and search savings.</li>
+        <li><strong>Datapack lifecycle:</strong> <code>datapack_create</code>, <code>datapack_delete</code></li>
+        <li><strong>Knowledge base:</strong> <code>knowledgebase_upload_file</code> locally or <code>knowledgebase_upload_document</code> on Meko Cloud</li>
+        <li><strong>Conversations:</strong> <code>conversation_create</code>, <code>conversation_add_message</code></li>
+        <li><strong>Retrieval:</strong> <code>context_search</code> across memory, policy notes, and past conversations</li>
+        <li><strong>Shared memory:</strong> <code>memory_add</code>, <code>memory_promote</code>, <code>memory_get_all</code> (human-gated)</li>
+        <li><strong>Observability:</strong> <code>datapack_metrics</code> displayed on the Proof view</li>
       </ul>
     </section>
+
     <section>
-      <p class="tag">Proof</p>
-      <h2>36 sample tickets, with repeats.</h2>
-      <p>The Proof page runs five first-time tickets on the day desk, saves each approved fix, then runs five matching tickets on the night desk.</p>
-      <p>The comparison reports steps, time, and tokens. Repeat tickets should reuse a saved fix and take fewer steps.</p>
+      <p class="tag">04 · Implementation &amp; Safety Guardrails</p>
+      <h2>Deterministic policy safety with local-first replies.</h2>
+      <div class="grid">
+        <div class="card">
+          <p class="tag">Stack</p>
+          <p>React + Vite frontend, Node.js server (<code>npm start</code>), and Vercel API routes (<code>/api/bootstrap</code>, <code>/api/health</code>).</p>
+        </div>
+        <div class="card">
+          <p class="tag">Reply Pipeline</p>
+          <p>Tries local Ollama, then a hosted <code>LLM_API_KEY</code>, then free local Transformers.js <code>Qwen2.5-1.5B-Instruct</code>.</p>
+        </div>
+        <div class="card">
+          <p class="tag">Guardrail</p>
+          <p>Every draft is checked to preserve the seller's name and approved stall decision. If a draft drifts, the labeled fallback replies and the unused draft remains inspectable.</p>
+        </div>
+      </div>
     </section>
+
     <section>
-      <p class="tag">Honest modes</p>
-      <h2>Fallbacks are labeled.</h2>
-      <p>If Meko is down, the header says demo memory. A free local model can draft the reply. If that draft changes the stall decision, the labeled fallback writes the seller reply and the unused draft stays visible. Neither fallback is shown as Meko or as a model.</p>
+      <p class="tag">05 · Proof &amp; Transparent Operating Modes</p>
+      <h2>Measured repeat gains and zero-pretense fallbacks.</h2>
+      <p>The Proof view runs 5 first-time tickets on Kwame's Desk, approves each fix, then runs 5 matching repeats on Abena's Night Desk, reporting steps (4 &rarr; 3), wall-clock latency, and token counts. <code>npm test</code> verifies 3/3 automated end-to-end flow and reuse tests.</p>
+      <p>The header always states what backs each run: <strong>Meko connected</strong> when local Meko or Meko Cloud is active, or <strong>Demo preview / Demo memory</strong> on the hosted zero-setup Vercel site. Fallbacks are never presented as live Meko or a model.</p>
     </section>
-    <section>
-      <p class="tag">What remains before submission</p>
-      <h2>The entrant still has to publish and submit.</h2>
-      <p>The repository is private until the entrant chooses to make it public. The hackathon asks for a public repository, a demo video URL, a presentation, and a live demo link. This draft does not register or submit the project.</p>
+
+    <section class="hero">
+      <p class="tag">06 · Try Stall Memory</p>
+      <h2>Open the live preview or run locally with Meko.</h2>
+      <pre>curl -fsSL https://mekodata.ai/install.sh | sh
+meko start
+git clone https://github.com/kwesitetteh2003-jpg/stall-memory
+cd stall-memory &amp;&amp; npm install &amp;&amp; npm run build
+npm start   # http://127.0.0.1:4173
+npm test    # 3/3 automated flow &amp; memory-reuse tests</pre>
+      <p>Live preview: <a href="https://stall-memory-pastorrufus5858-5739s-projects.vercel.app/">https://stall-memory-pastorrufus5858-5739s-projects.vercel.app/</a></p>
+      <p>Repository (MIT): <a href="https://github.com/kwesitetteh2003-jpg/stall-memory">https://github.com/kwesitetteh2003-jpg/stall-memory</a></p>
     </section>
   </body>
 </html>
