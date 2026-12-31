@@ -504,11 +504,13 @@ export async function resolveTicket({ ticketId, agentId }) {
     "Rewrite the required reply as a short message to the seller.",
     "Start with the seller name.",
     "Keep every fact and every number from the required reply.",
-    "If the required reply reuses a saved fix, name that ticket id and say the reply reuses the saved fix.",
+    "If the required reply reuses a saved fix, write the exact phrase \"This reuses the approved fix from\" followed by that earlier ticket id.",
+    "The earlier ticket is a different ticket from the current one. Never call the earlier ticket the current ticket.",
     "Use cedis. Do not add thanks, a new fee, another currency, or a new rule.",
   ].join(" ");
   const user = [
     `Seller name: ${ticket.seller}`,
+    `Current ticket: ${ticket.id}`,
     reusedFix
       ? `This reuses the saved fix from ${reusedFix.ticket}. The reply must include ${reusedFix.ticket}.`
       : "This is the first resolution. No saved fix matched.",
@@ -518,6 +520,7 @@ export async function resolveTicket({ ticketId, agentId }) {
     seller: ticket.seller,
     decision: `${decision} ${replyDraft}`,
     reusedFrom: reusedFix?.ticket || "",
+    currentTicket: ticket.id,
   };
 
   const written = await writeResolution({

@@ -44,6 +44,19 @@ test("model drafts that change the stall decision are rejected", () => {
   ), false);
 });
 
+
+test("reused fixes do not misidentify the current ticket", () => {
+  const guard = {
+    seller: "Adwoa Boateng",
+    decision: "Keep the sale at the posted crate price. Ask the seller for the chalkboard photo or quote slip. Reused the approved fix from SM-001.",
+    reusedFrom: "SM-001",
+    currentTicket: "SM-002",
+  };
+  assert.equal(replyKeepsDecision("Adwoa Boateng, this ticket (SM-001) reuses the approved fix. Keep the sale at the posted crate price in cedis. A buyer’s lower number does not override the posted price. Please provide the chalkboard photo or the quote slip for the Makola tomato row, stall 22.", guard), false);
+  assert.equal(replyKeepsDecision("Adwoa Boateng, this reuses the approved fix from SM-001 for ticket SM-002. Keep the sale at the posted crate price. Please provide the chalkboard photo or quote slip.", guard), true);
+  assert.equal(replyKeepsDecision("Adwoa Boateng, this reuses the approved fix from SM-0010. Keep the sale at the posted crate price. Please provide the chalkboard photo or quote slip.", guard), false);
+});
+
 const port = 4199;
 const base = `http://127.0.0.1:${port}`;
 

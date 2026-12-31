@@ -57,7 +57,7 @@ export async function generateLocalReply({ system, user }) {
   return String(generated || "").trim();
 }
 
-export function replyKeepsDecision(text, { seller, decision, reusedFrom }) {
+export function replyKeepsDecision(text, { seller, decision, reusedFrom, currentTicket }) {
   const reply = String(text || "").replace(/\s+/g, " ").trim();
   if (reply.length < 48 || reply.length > 640) return false;
   const lower = reply.toLowerCase();
@@ -82,6 +82,24 @@ export function replyKeepsDecision(text, { seller, decision, reusedFrom }) {
   if (/ask(?:s|ed)? the buyer|from the buyer/.test(lower) && /chalkboard|quote slip/.test(lower)) return false;
   if (reusedFrom && !lower.includes(String(reusedFrom).toLowerCase())) return false;
   if (reusedFrom && !/\b(saved fix|approved fix|reused?|reusing)\b/.test(lower)) return false;
+  if (reusedFrom) {
+    const source = String(reusedFrom).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    // The source ticket must be cited as the earlier approved fix, not as this ticket.
+    const cited = new RegExp(
+      "(?:approved|saved)\\s+fix\\s+(?:from|in|of|on)\\s+(?:ticket\\s+)?\\(?" + source + "(?![a-z0-9-])"
+      + "|(?:reus(?:e|es|ed|ing))\\s+(?:the\\s+)?(?:ticket\\s+)?" + source + "(?![a-z0-9-])",
+      "i",
+    );
+    const mislabeled = new RegExp(
+      "\\b(?:this|your|current)\\s+(?:ticket|dispute|case)\\s*(?:is\\s*)?[:(,-]?\\s*" + source + "(?![a-z0-9-])",
+      "i",
+    );
+    const previousNamedFirst = new RegExp(
+      "(?:previous|earlier|original)\\s+ticket\\s+\\(?" + source + "(?![a-z0-9-])", "i",
+    );
+    if (!cited.test(reply) && !previousNamedFirst.test(reply)) return false;
+    if (String(currentTicket || "").toLowerCase() !== String(reusedFrom).toLowerCase() && mislabeled.test(reply)) return false;
+  }
   const sentences = reply.split(/[.!?]/).filter((part) => part.trim().length > 12);
   if (sentences.length >= 3) {
     const unique = new Set(sentences.map((part) => part.trim().toLowerCase()));
