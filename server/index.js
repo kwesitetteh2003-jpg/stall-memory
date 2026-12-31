@@ -23,9 +23,18 @@ const app = express();
 app.use(express.json({ limit: "1mb" }));
 
 let booted = null;
+let lastBootAttempt = 0;
 app.use(async (_req, _res, next) => {
   try {
-    if (!booted) booted = bootContext();
+    const needsRetry =
+      booted &&
+      config.mekoToken &&
+      getContextMode().memory !== "meko" &&
+      Date.now() - lastBootAttempt > 10_000;
+    if (!booted || needsRetry) {
+      lastBootAttempt = Date.now();
+      booted = bootContext();
+    }
     await booted;
     next();
   } catch (error) {

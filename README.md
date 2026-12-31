@@ -1,10 +1,10 @@
 # Stall Memory
 
-**Live Demo (Preview Mode):** https://stall-memory-pastorrufus5858-5739s-projects.vercel.app/  
+**Live Demo (Meko Cloud Live):** https://stall-memory-pastorrufus5858-5739s-projects.vercel.app/  
 **Demo Video:** [Watch the demo](https://youtu.be/NqMh3BPovOQ)  
 **Hackathon:** [ContextCon: Remember Everything](https://www.hackerearth.com/community/challenges/hackathon/contextcon-remember-everything/) (Meko / YugabyteDB)
 
-> **Online Preview vs. Local Meko:** The hosted Vercel preview runs in clearly labeled demo-memory mode so judges can click through the full dispute → human approval → cross-desk reuse → Proof loop with zero setup. Run locally with Meko (3 commands below) to test against a live Meko datapack.
+> **Live Meko Cloud Integration:** The hosted Vercel deployment is connected live to **Meko Cloud** (`mcp.mekodata.ai/mcp`, datapack `stall-memory`). Every ticket search, human-approved fix promotion, cross-desk recall, and knowledge-base lookup runs against Meko Cloud over MCP (`context_search`, `memory_add`, `memory_promote`, `memory_get_all`, `conversation_create`, `conversation_add_message`, `knowledgebase_upload_document`, `datapack_describe`). On the hosted app, seller reply wording uses the labeled deterministic fallback (`Demo reasoning — no model key`) unless an `LLM_API_KEY` is configured; running locally enables Ollama or the local Transformers.js model.
 
 
 Stall Memory is a support desk for Ghanaian market sellers. One desk settles a customer dispute and saves the approved fix in Meko. The next desk searches that memory before solving a matching ticket again.
@@ -58,7 +58,7 @@ The header always says which mode is active.
 
 | Mode | When it is used | What the header says |
 | --- | --- | --- |
-| Meko | Local Meko is running, or `MEKO_API_KEY` is set for Meko Cloud | `Meko connected` |
+| Meko | Local Meko is running, or `MEKO_API_KEY` is set for Meko Cloud | `Meko Cloud connected` / `Meko connected` (`Meko live` pill) |
 | Demo memory | Meko is not reachable | `Demo memory — Meko is not connected` |
 | Local or hosted model | Ollama has a model, `LLM_API_KEY` is set, or the free local Transformers.js model can load | The model name |
 | Demo reasoning | No model answered, or the local draft failed the stall-decision check | `Demo reasoning — no model key`, or a label that the model draft was not used |

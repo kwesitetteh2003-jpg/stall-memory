@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { config } from "./config.js";
+import { config, isCloudMeko } from "./config.js";
 import {
   ensureDatapack,
   mekoCall,
@@ -104,18 +104,36 @@ function parseFix(text) {
 
 function collectFixes(search) {
   const fixes = [];
-  for (const hit of search.memory) {
+  const seen = new Set();
+  const pushFix = (fix) => {
+    const key = fix.id || `${fix.ticket}:${fix.family}`;
+    if (seen.has(key)) return;
+    seen.add(key);
+    fixes.push(fix);
+  };
+  for (const hit of search.memory || []) {
     const parsed = parseFix(hit.memory);
-    if (parsed) fixes.push({ ...parsed, source: "memory", id: hit.id, score: hit.score ?? null });
+    if (parsed) pushFix({ ...parsed, source: "memory", id: hit.id, score: hit.score ?? null });
   }
-  for (const hit of search.knowledge) {
+  for (const hit of search.knowledge || []) {
     const parsed = parseFix(hit.chunk_text);
     if (parsed) {
-      fixes.push({
+      pushFix({
         ...parsed,
         source: hit.metadata_filters?.source === "memory" ? "promoted-memory" : "knowledge",
         id: hit.metadata_filters?.memory_id || hit.id,
         score: hit.rerank_score ?? null,
+      });
+    }
+  }
+  for (const hit of search.promoted || []) {
+    const parsed = parseFix(hit.data || hit.memory);
+    if (parsed) {
+      pushFix({
+        ...parsed,
+        source: "promoted-memory",
+        id: hit.id,
+        score: 1,
       });
     }
   }
@@ -196,14 +214,24 @@ export function getContextMode() {
 async function searchContext(query, conversationId, agentId) {
   if (contextMode.memory === "meko") {
     const datapackId = await ensureDatapack();
-    const raw = await mekoCall("context_search", {
-      query,
-      conversation_id: conversationId,
-      agent_id: agentId,
-      datapack_id: datapackId,
-      limit: 6,
-    });
-    return normalizeSearch(raw);
+    const [raw, promotedRes] = await Promise.all([
+      mekoCall("context_search", {
+        query,
+        conversation_id: conversationId,
+        agent_id: agentId,
+        datapack_id: datapackId,
+        limit: 6,
+      }),
+      mekoCall("memory_get_all", {
+        conversation_id: conversationId,
+        datapack_id: datapackId,
+        promoted: true,
+        page_size: 50,
+      }).catch(() => ({ promoted_memories: [] })),
+    ]);
+    const normalized = normalizeSearch(raw);
+    normalized.promoted = Array.isArray(promotedRes?.promoted_memories) ? promotedRes.promoted_memories : [];
+    return normalized;
   }
   return fallbackSearch(query);
 }
@@ -218,7 +246,7 @@ async function openConversation(agentId, ticket) {
     session_id: `${ticket.id}-${agentId}-${Date.now()}`,
     datapack_id: datapackId,
     title: `${ticket.id} · ${ticket.seller}`,
-    metadata: { ticket: ticket.id, sample: true },
+    metadata: JSON.stringify({ ticket: ticket.id, sample: true }),
   });
   return created.id;
 }
@@ -240,15 +268,29 @@ export async function bootContext() {
       datapack_id: datapackId,
       title: "Stall Memory setup",
     });
-    for (const file of knowledgeFiles()) {
-      await uploadKnowledgeFile(file, conversation.id, datapackId);
+    const files = knowledgeFiles();
+    let existingFileCount = 0;
+    try {
+      const desc = await mekoCall("datapack_describe", {
+        datapack_id: datapackId,
+        include_status: true,
+        conversation_id: conversation.id,
+      });
+      existingFileCount = Number(desc?.knowledge_base_file_count || desc?.status?.knowledge_base_document_count || 0);
+    } catch {
+      // Fall back to checking uploads below.
+    }
+    if (existingFileCount < files.length) {
+      for (const file of files) {
+        await uploadKnowledgeFile(file, conversation.id, datapackId);
+      }
     }
     contextMode = {
       memory: "meko",
-      memoryLabel: "Meko connected",
+      memoryLabel: isCloudMeko() ? "Meko Cloud connected" : "Meko connected",
       datapackId,
       datapackName: config.datapackName,
-      cloud: config.mekoUrl.includes("mekodata.ai"),
+      cloud: isCloudMeko(),
     };
   } catch (error) {
     contextMode = {
@@ -358,17 +400,19 @@ export async function listMemories() {
       datapack_id: datapackId,
       title: "Stall Memory setup",
     });
-    const mine = await mekoCall("memory_get_all", {
-      conversation_id: conversation.id,
-      agent_id: "stall-setup",
-      datapack_id: datapackId,
-    });
-    const promoted = await mekoCall("memory_get_all", {
-      conversation_id: conversation.id,
-      agent_id: "stall-setup",
-      datapack_id: datapackId,
-      promoted: true,
-    });
+    const [mine, promoted] = await Promise.all([
+      mekoCall("memory_get_all", {
+        conversation_id: conversation.id,
+        datapack_id: datapackId,
+        page_size: 50,
+      }),
+      mekoCall("memory_get_all", {
+        conversation_id: conversation.id,
+        datapack_id: datapackId,
+        promoted: true,
+        page_size: 50,
+      }),
+    ]);
     const rows = [
       ...(promoted.promoted_memories || []).map((item) => ({
         id: item.id,
@@ -589,9 +633,9 @@ export async function approveTicket({ ticketId, save }) {
         conversation_id: run.conversationId,
         agent_id: run.agentId,
         datapack_id: contextMode.datapackId,
-        metadata: { ticket: ticket.id, family: ticket.issueFamily, sample: true },
+        metadata: JSON.stringify({ ticket: ticket.id, family: ticket.issueFamily, sample: true }),
       });
-      const memoryId = added.results?.[0]?.id;
+      const memoryId = added.results?.[0]?.id || added.id || added.memory_id;
       if (memoryId) {
         await mekoCall("memory_promote", {
           conversation_id: run.conversationId,
@@ -638,11 +682,20 @@ export async function metricsSnapshot() {
         datapack_id: contextMode.datapackId,
         title: "Stall Memory setup",
       });
-      mekoMetrics = await mekoCall("datapack_metrics", {
+      const desc = await mekoCall("datapack_describe", {
         conversation_id: conversation.id,
         datapack_id: contextMode.datapackId,
-        days: 7,
+        include_status: true,
       });
+      mekoMetrics = {
+        datapackId: desc.datapack_id,
+        datapackName: desc.datapack_name,
+        status: desc.status?.status || "active",
+        memoryCount: desc.memory_count ?? 0,
+        collectiveMemoryCount: desc.collective_memory_count ?? 0,
+        knowledgeBaseFileCount: desc.knowledge_base_file_count ?? 0,
+        knowledgeChunkCount: desc.knowledge_chunk_count ?? 0,
+      };
     } catch (error) {
       mekoMetrics = { error: error.message };
     }

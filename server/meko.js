@@ -126,6 +126,20 @@ export async function ensureDatapack() {
 
 export async function resetDatapack() {
   const current = await ensureDatapack();
+  if (process.env.MEKO_DATAPACK_ID) {
+    // Pinned cloud datapack: clear memories without deleting the datapack itself.
+    const conversationId = await setupConversation(current);
+    for (const agentId of ["kwame-desk", "abena-night", "stall-setup", undefined]) {
+      try {
+        const args = { conversation_id: conversationId, datapack_id: current };
+        if (agentId) args.agent_id = agentId;
+        await mekoCall("memory_delete_all", args);
+      } catch {
+        // Ignore if no memories exist for this agent.
+      }
+    }
+    return current;
+  }
   try {
     const conversationId = await setupConversation(current);
     await mekoCall("datapack_delete", { datapack_id: current, conversation_id: conversationId });
