@@ -102,4 +102,4 @@ The test resets the sample desk, resolves a tomato price ticket and an onion sho
 
 ## Created by
 
-**Rufus Worlanyo** — web developer and IT student at Ghana Communication Technology University (GCTU) in Accra, Ghana, and founder of [Trade Jotter](https://tradejotter.app), a trading journal for MetaTrader 5. Rufus designed and built Stall Memory as a solo entrant, focusing on practical tools for real people in Ghana and beyond.
+**Rufus Worlanyo** is a software developer. He designed and built Stall Memory solo, from product design and interface to backend, API integration and deployment.
