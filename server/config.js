@@ -43,7 +43,8 @@ export const config = {
   localModel: process.env.LOCAL_MODEL || (process.env.VERCEL ? "off" : "onnx-community/Qwen2.5-1.5B-Instruct"),
   llmKey: process.env.LLM_API_KEY || process.env.GROQ_API_KEY || process.env.OPENAI_API_KEY || "",
   llmBase: process.env.LLM_BASE_URL || (process.env.OPENAI_API_KEY ? "https://api.openai.com/v1" : "https://api.groq.com/openai/v1"),
-  llmModel: process.env.LLM_MODEL || (process.env.OPENAI_API_KEY ? "gpt-4o-mini" : "openai/gpt-oss-20b"),
+  llmModel: process.env.LLM_MODEL || (process.env.OPENAI_API_KEY ? "gpt-4o-mini" : "openai/gpt-oss-120b"),
+  llmFallbackModel: process.env.LLM_FALLBACK_MODEL || ((process.env.LLM_MODEL || "").includes("gpt-oss-120b") ? "openai/gpt-oss-20b" : ""),
 };
 
 export function isCloudMeko() {

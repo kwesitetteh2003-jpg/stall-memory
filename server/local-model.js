@@ -81,7 +81,7 @@ export function replyKeepsDecision(text, { seller, decision, reusedFrom }) {
   if (/\bhours?\b/.test(lower) && !decisionText.includes("hour")) return false;
   if (/ask(?:s|ed)? the buyer|from the buyer/.test(lower) && /chalkboard|quote slip/.test(lower)) return false;
   if (reusedFrom && !lower.includes(String(reusedFrom).toLowerCase())) return false;
-  if (reusedFrom && !lower.includes("saved fix") && !lower.includes("reused")) return false;
+  if (reusedFrom && !/\b(saved fix|approved fix|reused?|reusing)\b/.test(lower)) return false;
   const sentences = reply.split(/[.!?]/).filter((part) => part.trim().length > 12);
   if (sentences.length >= 3) {
     const unique = new Set(sentences.map((part) => part.trim().toLowerCase()));
