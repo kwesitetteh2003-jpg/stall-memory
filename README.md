@@ -1,7 +1,7 @@
 # Stall Memory
 
 **Live Demo (Preview Mode):** https://stall-memory-pastorrufus5858-5739s-projects.vercel.app/  
-**Demo Video:** _[YouTube link — to be added before HackerEarth submission]_  
+**Demo Video:** [Watch the demo](https://youtu.be/NqMh3BPovOQ)  
 **Hackathon:** [ContextCon: Remember Everything](https://www.hackerearth.com/community/challenges/hackathon/contextcon-remember-everything/) (Meko / YugabyteDB)
 
 > **Online Preview vs. Local Meko:** The hosted Vercel preview runs in clearly labeled demo-memory mode so judges can click through the full dispute → human approval → cross-desk reuse → Proof loop with zero setup. Run locally with Meko (3 commands below) to test against a live Meko datapack.
@@ -23,9 +23,7 @@ The sample queue covers price fights, short weight, spoilage, MoMo mismatches, a
 
 You need Node.js 20 or newer. Meko’s local install is free and does not need an account.
 
-```sh
-curl -fsSL https://mekodata.ai/install.sh | sh
-```
+Install Meko (local open-source engine or free Meko Cloud account at [cloud.mekodata.ai](https://cloud.mekodata.ai)) following the official [Meko Documentation](https://docs.mekodata.ai/).
 
 If the installer cannot create a login service, finish with:
 
@@ -96,8 +94,8 @@ The test resets the sample desk, resolves a tomato price ticket and an onion sho
 - Context layer: Meko datapack `stall-memory`.
 - License: MIT.
 - Hackathon checklist: [HACKATHON.md](HACKATHON.md).
-- Presentation draft: [docs/presentation.html](docs/presentation.html).
-- Submission draft: [docs/submission.md](docs/submission.md).
+- Presentation: [docs/presentation.html](docs/presentation.html).
+- Submission write-up: [docs/submission.md](docs/submission.md).
 - Narration script: [docs/narration.md](docs/narration.md).
 
 ## Created by
